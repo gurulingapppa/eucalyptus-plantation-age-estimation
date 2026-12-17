@@ -1,0 +1,181 @@
+{
+  "_note": "Aggregate metrics from the private dataset (931 train / 311 holdout labelled farms, 84-month Sentinel-1/2 series 2019-01..2025-12). No farm-level data is published. Class order for confusion matrices: rows = true [Young, Mature, Old], cols = predicted.",
+  "data": {
+    "train_farms": 931,
+    "holdout_farms": 311,
+    "months": 84,
+    "indices": [
+      "NDVI",
+      "BSI",
+      "VH",
+      "VV",
+      "RVI"
+    ],
+    "train_label_counts_3class": {
+      "Young": 411,
+      "Mature": 284,
+      "Old": 236
+    },
+    "holdout_label_counts_3class": {
+      "Young": 137,
+      "Mature": 95,
+      "Old": 79
+    },
+    "train_label_counts_5bracket": {
+      "0 to 1": 411,
+      "1 to 2": 284,
+      "2 to 3": 172,
+      "3 to 4": 52,
+      "4+": 12
+    }
+  },
+  "production_blend": {
+    "holdout_accuracy": 0.733,
+    "holdout_balanced_accuracy": 0.732,
+    "correct": 228,
+    "total": 311,
+    "per_class": {
+      "Young": {
+        "precision": 0.82,
+        "recall": 0.745,
+        "f1": 0.78,
+        "correct": 102,
+        "n": 137
+      },
+      "Mature": {
+        "precision": 0.68,
+        "recall": 0.705,
+        "f1": 0.69,
+        "correct": 67,
+        "n": 95
+      },
+      "Old": {
+        "precision": 0.67,
+        "recall": 0.747,
+        "f1": 0.71,
+        "correct": 59,
+        "n": 79
+      }
+    },
+    "gammas_at_evaluation": {
+      "v14": {
+        "gamma_m": 3.5,
+        "gamma_o": 1.8
+      },
+      "v15": {
+        "gamma_m": 2.0,
+        "gamma_o": 2.5
+      }
+    },
+    "production_simulation_equals_holdout": true,
+    "new_radar_reprocessing_check": {
+      "accuracy": 0.727,
+      "per_class_recall": {
+        "Young": 0.73,
+        "Mature": 0.695,
+        "Old": 0.759
+      },
+      "note": "same farms, re-extracted VV/VH/RVI, no retraining: -0.6 pt"
+    }
+  },
+  "components": {
+    "v14_multiwindow": {
+      "windows": "Aug 2025, Dec 2025 + simulated May 2026",
+      "training_rows": 4081,
+      "features": 755,
+      "selected_features": 250,
+      "smote_rows_per_class": 2333,
+      "fit_seconds": 1265,
+      "internal_test_accuracy": 0.738,
+      "holdout_accuracy": 0.717,
+      "holdout_balanced_accuracy": 0.717,
+      "per_class_precision_recall": {
+        "Young": [
+          0.81,
+          0.72
+        ],
+        "Mature": [
+          0.64,
+          0.69
+        ],
+        "Old": [
+          0.67,
+          0.73
+        ]
+      }
+    },
+    "v15_seasonal": {
+      "windows": "12 real (Apr/Aug/Dec 2022-2025) + 2 simulated 2026",
+      "training_rows": 9310,
+      "features": 761,
+      "selected_features": 250,
+      "smote_rows_per_class": 4900,
+      "fit_seconds": 463,
+      "internal_test_accuracy": 0.747,
+      "holdout_accuracy": 0.682,
+      "holdout_balanced_accuracy": 0.668,
+      "continuous_age_ridge_val_mae_months": {
+        "Young": 1.4,
+        "Mature": 2.9,
+        "Old": 3.8
+      }
+    }
+  },
+  "gamma_tradeoff": {
+    "note": "After the first bulk runs, gamma_m was raised to 5.0 in both bundles to counter Mature under-prediction on unlabelled regions. This costs holdout accuracy; the delivered model is the gamma_m=5.0 variant.",
+    "holdout_blend_accuracy_gamma_m_tuned": 0.733,
+    "holdout_blend_accuracy_gamma_m_5": 0.691,
+    "holdout_blend_balanced_accuracy_gamma_m_5": 0.684,
+    "region_A_13690_farms_mature_share": {
+      "tuned_gammas": 0.174,
+      "gamma_m_5": 0.321
+    }
+  },
+  "bulk_inference": {
+    "farms_processed": {
+      "region_A": 13690,
+      "region_B": 21675,
+      "region_C": 51559,
+      "additional_batch": 2295,
+      "total": 89219
+    },
+    "blend_distribution_region_A_tuned_gammas": {
+      "Young": 0.532,
+      "Mature": 0.174,
+      "Old": 0.294
+    },
+    "mature_share_gamma_m_5": {
+      "region_A": 0.321,
+      "region_B": 0.18,
+      "region_C": 0.144
+    },
+    "harvest_flag_rate_region_A_all_classes": 0.173,
+    "runtime": {
+      "farms_14k_minutes_laptop": 2,
+      "farms_100k_minutes_laptop": 60,
+      "hardware": "Apple M3 Pro, CPU only"
+    }
+  },
+  "binary_and_other_tasks": {
+    "binary_0_2yr_vs_2plus_holdout": 0.823,
+    "binary_threshold_tuning": {
+      "default_0.5": {
+        "recall_0_2yr": 0.888,
+        "recall_2plus": 0.633
+      },
+      "tuned_~0.35": {
+        "recall_0_2yr": 0.81,
+        "recall_2plus": 0.78
+      }
+    },
+    "young_only_0_1_vs_1_2": 0.802,
+    "old_only_2_3_vs_3plus": 0.759,
+    "four_class_flat": 0.68,
+    "cascade": {
+      "gate_accuracy": 0.833,
+      "four_class_cascade": 0.678,
+      "theoretical_ceiling_perfect_submodels": 0.791
+    },
+    "sub_annual_bins_0_0.7_1.4_2.5": 0.58
+  }
+}

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.10"
+            pandas: "pandas>=2.0,<3"
+          - python: "3.12"
+            pandas: "pandas>=3"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt "${{ matrix.pandas }}" pytest ruff
+      - name: Lint
+        run: ruff check eucalyptus_age scripts tests --select E,F,W --ignore E501
+      - name: Tests
+        run: pytest -q
+      - name: End-to-end synthetic train + blend
+        run: python scripts/train_blend.py --synthetic --fast --n-train 200 --n-holdout 100 --out-dir models
+      - name: CLI inference
+        run: |
+          python -c "from eucalyptus_age import make_synthetic_farms as m; m(50, seed=9, end='2026-05').drop(columns=['AGE_YEARS','AGE_BRACKET','HARVEST_SIM']).to_csv('farms.csv', index=False)"
+          python scripts/predict.py farms.csv predictions.csv
+          head -3 predictions.csv | cut -c1-200

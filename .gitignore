@@ -1,0 +1,11 @@
+models/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
+*.pkl
+data/
+*.csv
+!results/*.csv
+.DS_Store
